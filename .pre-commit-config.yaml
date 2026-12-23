@@ -1,0 +1,36 @@
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-toml
+      - id: check-merge-conflict
+      - id: check-added-large-files
+      - id: detect-private-key
+
+  - repo: local
+    hooks:
+      - id: ruff-check
+        name: ruff check
+        entry: uv run --project services/ledger ruff check --fix
+        language: system
+        types_or: [python, pyi]
+      - id: ruff-format
+        name: ruff format
+        entry: uv run --project services/ledger ruff format
+        language: system
+        types_or: [python, pyi]
+      - id: mypy-ledger
+        name: mypy (ledger)
+        entry: uv run --directory services/ledger mypy .
+        language: system
+        files: ^services/ledger/.*\.py$
+        pass_filenames: false
+      - id: uv-lock-ledger
+        name: uv lock check (ledger)
+        entry: uv lock --check --project services/ledger
+        language: system
+        files: ^services/ledger/(pyproject\.toml|uv\.lock)$
+        pass_filenames: false
